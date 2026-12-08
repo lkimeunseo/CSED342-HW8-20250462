@@ -1,5 +1,6 @@
 # Problem 3 (OPTIONAL): edit or extend this configuration.
 # Keep block_size=128, vocab_size=512 and at most 5M parameters.
+import os
 from dataclasses import dataclass
 
 @dataclass
@@ -9,4 +10,4 @@ class GPTConfig:
     n_layer: int = 6
     n_head: int = 8
     n_embd: int = 256
-    dropout: float = 0.1
+    dropout: float = float(os.environ.get("REFINED_DROPOUT", 0.1))
