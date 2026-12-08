@@ -80,8 +80,35 @@ The model reaches validation PPL 8.18 and test PPL 8.06 (4.90M parameters), down
 
 *Does not do well:* it produces non-words such as "zased", "toyard" and "teasty", since a 512-token BPE vocabulary makes words out of many small pieces and a small model sometimes combines them wrongly. It also drifts quickly in meaning (a girl named Timmy, an incoherent dialogue) and has no long-range plot. Greedy decoding was used, and training was short, so longer training or a larger model would likely improve coherence. The run was done on CPU, in about 50 minutes.
 
+# Problem 3 (optional): Further improvements
+
+All runs use the same data, tokenizer, context length (128), batch size (16), 5,000 steps and seed. The baseline `model.py` is unchanged. Code is in `model_refined.py` / `model_refined_config.py`, training settings in `configs/refined_lr1e-3.json`, and each experiment has its own commit.
+
+**Motivation.** The baseline learning rate (3e-4) is low for a 4.9M-parameter model trained for only 5,000 steps, so the loss was still falling steeply at the end. A larger learning rate should help, but post-norm Transformers (as in Problem 2) are known to be unstable at high learning rates without a long warm-up [2]. Pre-norm places LayerNorm at the input of each sub-layer and leaves the residual path untouched, which gives better-conditioned gradients [3]. With only about 3.5M training tokens seen roughly three times, I also expected dropout to be of limited use.
+
+| Exp. | Change relative to baseline | Val PPL | Test PPL | Parameters |
+|---|---|---|---|---|
+| Baseline | (Problem 2) | 8.18 | 8.06 | 4,902,400 |
+| 1 | lr 1e-3, post-norm | 186 at step 400 (aborted; baseline: 29) | - | 4,902,400 |
+| 2 | pre-norm + final LayerNorm, lr 1e-3, dropout 0.1 | 5.60 | 5.55 | 4,902,912 |
+| 3 | pre-norm + final LayerNorm, lr 1e-3, dropout 0.0 | **5.28** | **5.20** | 4,902,912 |
+
+**Findings.**
+
+* Exp. 1: simply raising the learning rate made post-norm training fail (the validation PPL stayed around 186 and I stopped the run after about 400 steps). This confirms the instability above.
+* Exp. 2: switching to pre-norm (plus the final LayerNorm that pre-norm needs, +512 parameters) makes lr 1e-3 stable and reduces validation PPL from 8.18 to 5.60.
+* Exp. 3: removing dropout gives a further reduction to 5.28. This is a 35% reduction of validation PPL relative to the baseline, at the same parameter budget (4.90M < 5M). The model is data-limited by compute rather than overfitting in this short schedule, so regularisation only slows learning. Test PPL (5.20) follows validation PPL, so the gain is not tuned to the validation set.
+
+**Caveats.** Exp. 2 and 3 change two things at once (architecture and learning rate), so I did not separate their individual contributions, and each setting was run with a single seed. Because of limited CPU compute (about 75 minutes per run), I did not test other ideas such as RoPE or SwiGLU. Example generation from the Exp. 3 model with the same prompt is more coherent than the baseline (a consistent character and few non-words):
+
+```
+Once upon a time, there was a little boy named Timmy. Timmy loved to play outside in the sun. One day, he had a big toy car that he loved to take cars. Timmy was ready to play with his friends, but he had voice.
+
+As Timmy was so excited, he decided to go outside to play. They played with the toys in the garden and put their toys on the top of the top of the shiny car
+```
+
 # References
 
 [1] CSED342 Artificial Intelligence, Transformer lecture slides.
 [2] A. Vaswani et al. *Attention Is All You Need*, 2017.
-[3] A. Radford et al. *Language Models are Unsupervised Multitask Learners*, 2019.
+[3] A. Radford et al. *Language Models are Unsupervised Multitask Learners*, 2019 (pre-norm with final LayerNorm in GPT-2).

@@ -173,3 +173,18 @@ python sample.py --checkpoint runs/baseline/best.pt --prompt "Once upon a time"
 | Baseline (Problem 2) | 8.18 | 8.06 | 4,902,400 |
 
 The report is in `report/final_report.pdf`.
+
+## Problem 3 (optional) results
+
+```bash
+REFINED_DROPOUT=0.0 python train.py --module model_refined --config configs/refined_lr1e-3.json --out runs/refine_prenorm_lr1e-3_drop0 --threads 1
+python evaluate.py --module model_refined --checkpoint runs/refine_prenorm_lr1e-3_drop0/best.pt --split val
+```
+
+| Model | Validation PPL | Test PPL | Parameters |
+|---|---|---|---|
+| Baseline (Problem 2) | 8.18 | 8.06 | 4,902,400 |
+| Pre-norm + lr 1e-3 + dropout 0.1 | 5.60 | 5.55 | 4,902,912 |
+| Pre-norm + lr 1e-3 + dropout 0.0 (best) | 5.28 | 5.20 | 4,902,912 |
+
+The post-norm model with lr 1e-3 did not train (see `experiments/`).
