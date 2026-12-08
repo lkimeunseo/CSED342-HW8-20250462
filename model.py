@@ -54,7 +54,7 @@ class CausalSelfAttention(nn.Module):
         # True means the query may attend to the key position.
         mask = self.causal_mask[:, :, :length, :length]
         # BEGIN_YOUR_CODE: 2a
-        scores = (q @ k.transpose(-2, -1)) / math.sqrt(self.head_dim)  # (B, H, T, T)
+        scores = (q @ k.transpose(-2, -1)) / math.sqrt(self.head_dim)
         scores = scores.masked_fill(~mask, float("-inf"))
         weights = F.softmax(scores, dim=-1)
         weights = self.attn_dropout(weights)

@@ -1,4 +1,8 @@
-# Problem 3 (optional): refined model. Starts as a copy of the completed model.py.
+# Problem 3 (OPTIONAL): edit this file to try a refinement.
+# Use model_refined_config.py to change model settings.
+# Reuse your completed Problem 2 implementations or implement alternatives.
+# You may modify the architecture and training methods in this file.
+# Optional hooks: configure_optimizer(model, settings), learning_rate(step, settings).
 """Independent model implementation for Problem 3."""
 import math
 import torch
@@ -57,7 +61,7 @@ class CausalSelfAttention(nn.Module):
         # Compute scaled dot-product scores, mask future positions before
         # softmax, apply attention dropout, and aggregate the Value vectors.
         # Output: out (same shape as v). Do not use prebuilt attention.
-        scores = (q @ k.transpose(-2, -1)) / math.sqrt(self.head_dim)  # (B, H, T, T)
+        scores = (q @ k.transpose(-2, -1)) / math.sqrt(self.head_dim)
         scores = scores.masked_fill(~mask, float("-inf"))
         weights = F.softmax(scores, dim=-1)
         weights = self.attn_dropout(weights)
@@ -95,7 +99,6 @@ class Block(nn.Module):
         # Perform Add & Norm after attention, then after FeedForward.
         # Output: return updated embeddings (same shape as x).
         if self.prenorm:
-            # Pre-norm: normalise the input of each sub-layer; the residual path stays clean.
             x = x + self.attn(self.ln_1(x))
             x = x + self.mlp(self.ln_2(x))
             return x
