@@ -153,3 +153,23 @@ Keep all provided files and directories. You do not need to manually remove trai
 Submit **both your GitHub URL and final report PDF to PLMS** by December 26, 2026, 23:59 KST. The PDF must match the report in GitHub. Submissions up to 24 hours late receive a 50% penalty; submissions after December 27, 2026, 23:59 KST are not accepted.
 
 Do not commit credentials or duplicate datasets.
+
+---
+
+## My results (Problem 2)
+
+Commands used:
+
+```bash
+python -m unittest discover -s tests -v
+python train.py --out runs/baseline --device auto
+python evaluate.py --checkpoint runs/baseline/best.pt --split val
+python evaluate.py --checkpoint runs/baseline/best.pt --split test
+python sample.py --checkpoint runs/baseline/best.pt --prompt "Once upon a time"
+```
+
+| Model | Validation PPL | Test PPL | Parameters |
+|---|---|---|---|
+| Baseline (Problem 2) | 8.18 | 8.06 | 4,902,400 |
+
+The report is in `report/final_report.pdf`.
