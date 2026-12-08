@@ -58,7 +58,7 @@ class CausalSelfAttention(nn.Module):
         scores = scores.masked_fill(~mask, float("-inf"))
         weights = F.softmax(scores, dim=-1)
         weights = self.attn_dropout(weights)
-        out = weights @ v  # (B, H, T, head_dim)
+        out = weights @ v
         # END_YOUR_CODE: 2a
         out = out.transpose(1, 2).reshape(batch_size, length, embedding_size)
         return self.resid_dropout(self.c_proj(out))
