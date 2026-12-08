@@ -86,6 +86,7 @@ class Block(nn.Module):
         self.attn = CausalSelfAttention(config)
         self.ln_2 = nn.LayerNorm(config.n_embd, eps=1e-5)
         self.mlp = MLP(config)
+        self.prenorm = config.prenorm
 
     def forward(self, x):
         """2b: Transformer block with Add & Norm (lecture slides 18-19)."""
@@ -93,6 +94,11 @@ class Block(nn.Module):
         # Inputs: x, self.attn, self.mlp, self.ln_1, self.ln_2.
         # Perform Add & Norm after attention, then after FeedForward.
         # Output: return updated embeddings (same shape as x).
+        if self.prenorm:
+            # Pre-norm: normalise the input of each sub-layer; the residual path stays clean.
+            x = x + self.attn(self.ln_1(x))
+            x = x + self.mlp(self.ln_2(x))
+            return x
         x = self.ln_1(x + self.attn(x))
         x = self.ln_2(x + self.mlp(x))
         return x
@@ -109,6 +115,7 @@ class GPT(nn.Module):
         self.blocks = nn.ModuleList([Block(config) for _ in range(config.n_layer)])
         # Unembedding: map each embedding to scores for the vocabulary.
         self.lm_head = nn.Linear(config.n_embd, config.vocab_size, bias=False)
+        self.ln_f = nn.LayerNorm(config.n_embd, eps=1e-5) if config.prenorm else nn.Identity()
         self.apply(self._init_weights)
         self.lm_head.weight = self.wte.weight
         for name, parameter in self.named_parameters():
@@ -139,7 +146,7 @@ class GPT(nn.Module):
         x = self.drop(token_embeddings + position_embeddings)
         for block in self.blocks:
             x = block(x)
-        logits = self.lm_head(x)
+        logits = self.lm_head(self.ln_f(x))
         return logits
         # END_YOUR_CODE: 2c
 
