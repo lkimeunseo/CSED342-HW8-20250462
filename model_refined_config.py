@@ -10,5 +10,5 @@ class GPTConfig:
     n_layer: int = 6
     n_head: int = 8
     n_embd: int = 256
-    dropout: float = float(os.environ.get("REFINED_DROPOUT", 0.1))
+    dropout: float = float(os.environ.get("REFINED_DROPOUT", 0.0))
     prenorm: bool = os.environ.get("REFINED_PRENORM", "1") == "1"
